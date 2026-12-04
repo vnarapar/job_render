@@ -21,6 +21,24 @@
         - echo "ROOTFS_IMAGE=rootfs.img" >> $IMAGE_PATH/flash.settings
         - echo "DEVICE_TYPE={{ platform_config.name }}" >> $IMAGE_PATH/flash.settings
         - echo "PORT=0" >> $IMAGE_PATH/flash.settings
+{%- if platform_config.distro_type == 'Ubuntu' %}
+        - echo "DISTRO_TYPE=Ubuntu" >> $IMAGE_PATH/flash.settings
+{%- if platform_config.ubuntu_path %}
+        - echo 'UBUNTU_IMAGE_PATH="{{ platform_config.ubuntu_path }}"' >> $IMAGE_PATH/flash.settings
+{%- endif %}
+{%- if platform_config.storage %}
+        - echo 'STORAGE="{{ platform_config.storage }}"' >> $IMAGE_PATH/flash.settings
+{%- endif %}
+{%- if platform_config.firehose_program %}
+        - echo 'FIREHOSE_PROGRAM="{{ platform_config.firehose_program }}"' >> $IMAGE_PATH/flash.settings
+{%- endif %}
+{%- if platform_config.rawprogram %}
+        - echo 'RAWPROGRAM="{{ platform_config.rawprogram }}"' >> $IMAGE_PATH/flash.settings
+{%- endif %}
+{%- if platform_config.patch %}
+        - echo 'PATCH="{{ platform_config.patch }}"' >> $IMAGE_PATH/flash.settings
+{%- endif %}
+{%- endif %}
         - cat $IMAGE_PATH/flash.settings
     timeout:
      minutes: 40
@@ -39,6 +57,31 @@
     timeout:
        minutes: 20
     to: flasher
+{%- if platform_config.distro_type == 'Ubuntu' %}
+- boot:
+    auto_login:
+      login_prompt: 'login:'
+      username: qcom
+      password_prompt: Password
+      password: qcom
+      login_commands:
+        - sudo su
+        - qcom
+    failure_retry: 3
+    method: minimal
+    prompts:
+    - 'qcom@qcom:~\$'
+    - '\[sudo\] password for qcom:'
+    - 'root@qcom:/home/qcom#'
+    - 'root@(.*):[/~]#'
+    timeout:
+      minutes: 10
+    timeouts:
+      auto-login-action:
+        minutes: 10
+      bootloader-commands:
+        minutes: 3
+{%- else %}
 - boot:
     auto_login:
       login_prompt: 'login:'
@@ -57,3 +100,4 @@
       auto-login-action:
         minutes: 10
     method: minimal
+{%- endif %}

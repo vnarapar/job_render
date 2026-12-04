@@ -44,6 +44,19 @@ platform_config = {
     'name': name,
     'flash_image': flash_image
 }
+
+# Optional Ubuntu flashing parameters. Nothing is added unless DISTRO_TYPE is set,
+# so existing (Yocto) job definitions are rendered exactly as before.
+distro_type = os.environ.get("DISTRO_TYPE")
+if distro_type:
+    platform_config.update({
+        'distro_type': distro_type,
+        'ubuntu_path': os.environ.get("UBUNTU_IMAGE_PATH"),
+        'storage': os.environ.get("STORAGE"),
+        'firehose_program': os.environ.get("FIREHOSE_PROGRAM"),
+        'rawprogram': os.environ.get("RAWPROGRAM"),
+        'patch': os.environ.get("PATCH"),
+    })
 # Example test method, 
 # → picks the value from the environment if it exists
 # → otherwise defaults to "baseline"
